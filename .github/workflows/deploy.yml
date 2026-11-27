@@ -1,0 +1,57 @@
+name: Синхронизация с Jira и публикация
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Каждый час в рабочее время (UTC+5): 08:00–20:00 по Алматы, пн–пт
+    - cron: '0 3-15 * * 1-5'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_JIRA: ${{ secrets.JIRA_API_TOKEN != '' && secrets.JIRA_EMAIL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Сборка сайта
+        run: |
+          mkdir -p _site/data
+          cp index.html app.js style.css _site/
+          touch _site/.nojekyll
+      - name: Данные из Jira
+        if: env.HAS_JIRA == 'true'
+        env:
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL || 'https://halyklife.atlassian.net' }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        run: node scripts/fetch-jira.mjs _site/data/board.json
+      - name: Демо-данные (если Jira не настроена)
+        if: env.HAS_JIRA != 'true'
+        run: node scripts/demo-data.mjs _site/data/board.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

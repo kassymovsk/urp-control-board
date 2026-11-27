@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контроль заявок УРП</title>
+<meta name="description" content="Контроль заявок доски «УРП-аналитика»: блокеры, зависшие, просроченные и заявки без исполнителя.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="urp">
+  <header id="obzor">
+    <div class="urp-top">
+      <h1 class="urp-h1">Контроль заявок — доска «УРП-аналитика»</h1>
+      <span class="urp-badge" id="istochnik" hidden></span>
+    </div>
+    <p class="urp-lead" id="itog">Загрузка данных…</p>
+    <p class="urp-caption" id="obnovleno"></p>
+  </header>
+
+  <div class="urp-tiles" id="plitki">
+    <button type="button" class="urp-tile" data-focus="attention" aria-pressed="true"><span class="urp-tile-label">Требуют внимания</span><span class="urp-tile-num" data-k="attention">—</span></button>
+    <button type="button" class="urp-tile is-bad" data-focus="blocked" aria-pressed="false"><span class="urp-tile-label">С блокером</span><span class="urp-tile-num" data-k="blocked">—</span></button>
+    <button type="button" class="urp-tile is-warn" data-focus="stale" aria-pressed="false"><span class="urp-tile-label">Зависшие (больше <span data-stale-days>7</span> дн.)</span><span class="urp-tile-num" data-k="stale">—</span></button>
+    <button type="button" class="urp-tile is-warn" data-focus="unassigned" aria-pressed="false"><span class="urp-tile-label">Без исполнителя</span><span class="urp-tile-num" data-k="unassigned">—</span></button>
+    <button type="button" class="urp-tile is-bad" data-focus="overdue" aria-pressed="false"><span class="urp-tile-label">Просроченные</span><span class="urp-tile-num" data-k="overdue">—</span></button>
+    <button type="button" class="urp-tile" data-focus="all" aria-pressed="false"><span class="urp-tile-label">Все активные</span><span class="urp-tile-num" data-k="total">—</span></button>
+    <button type="button" class="urp-tile" data-goto="lenta"><span class="urp-tile-label">Менялись за 24 ч</span><span class="urp-tile-num" data-k="changed24">—</span></button>
+  </div>
+
+  <nav class="urp-tabs" role="tablist" id="razdely">
+    <button type="button" class="urp-tab" role="tab" data-tab="zayavki" aria-selected="true">Заявки</button>
+    <button type="button" class="urp-tab" role="tab" data-tab="lenta" aria-selected="false">Лента изменений</button>
+    <button type="button" class="urp-tab" role="tab" data-tab="ispolniteli" aria-selected="false">По исполнителям</button>
+  </nav>
+
+  <section class="urp-section" id="zayavki">
+    <div class="urp-controls">
+      <input class="urp-input" type="search" id="poisk" placeholder="Поиск: ключ, название, метка" aria-label="Поиск по заявкам">
+      <select class="urp-select" id="ispolnitel" aria-label="Исполнитель"></select>
+      <label class="urp-check"><input type="checkbox" id="bez-backlog"> Скрыть бэклог</label>
+      <button type="button" class="urp-link" id="sbros">Сбросить фильтры</button>
+    </div>
+    <p class="urp-caption" id="list-caption">—</p>
+    <div class="urp-tablewrap">
+      <table class="urp-table">
+        <thead><tr><th>Задача</th><th>Название</th><th>Статус</th><th>Исполнитель</th><th class="urp-num">Без движения, дн.</th><th>Срок</th><th>Почему в списке</th></tr></thead>
+        <tbody id="list-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="urp-section" id="lenta" hidden>
+    <div class="urp-controls">
+      <div class="urp-seg" role="group" aria-label="Период"><button type="button" data-period="1" aria-pressed="true">24 часа</button><button type="button" data-period="3" aria-pressed="false">3 дня</button><button type="button" data-period="7" aria-pressed="false">7 дней</button></div>
+      <div class="urp-seg" role="group" aria-label="Тип изменения"><button type="button" data-kind="all" aria-pressed="true">Все</button><button type="button" data-kind="status" aria-pressed="false">Статусы</button><button type="button" data-kind="assignee" aria-pressed="false">Исполнители</button><button type="button" data-kind="comment" aria-pressed="false">Комментарии</button><button type="button" data-kind="created" aria-pressed="false">Новые</button><button type="button" data-kind="other" aria-pressed="false">Прочее</button></div>
+    </div>
+    <p class="urp-caption" id="feed-caption">—</p>
+    <div class="urp-tablewrap">
+      <table class="urp-table">
+        <thead><tr><th>Когда</th><th>Задача</th><th>Что</th><th>Изменение</th><th>Кто</th></tr></thead>
+        <tbody id="feed-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="urp-section" id="ispolniteli" hidden>
+    <p class="urp-caption">Нажмите на строку, чтобы открыть заявки исполнителя, требующие внимания.</p>
+    <div class="urp-tablewrap">
+      <table class="urp-table">
+        <thead><tr><th>Исполнитель</th><th class="urp-num">Активных</th><th class="urp-num">Требуют внимания</th><th class="urp-num">С блокером</th><th class="urp-num">Зависшие</th><th class="urp-num">Просроченные</th></tr></thead>
+        <tbody id="person-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="urp-rules" id="pravila">
+    <summary>Правила контроля</summary>
+    <ul>
+      <li><b>Охват:</b> заявки доски «УРП-аналитика» (фильтр доски 10153, невыпущенные версии), кроме статуса «Готово». Берутся созданные с 01.09.2025, а более старые — только если обновлялись за последние 30 дней.</li>
+      <li><b>С блокером:</b> на заявке стоит флаг «Impediment» или есть связь «is blocked by» с незакрытой задачей.</li>
+      <li><b>Зависшая:</b> нет никаких изменений, включая комментарии, больше <span data-stale-days>7</span> дн. (по полю «Обновлено»).</li>
+      <li><b>Без исполнителя:</b> поле «Исполнитель» пустое.</li>
+      <li><b>Просроченная:</b> срок раньше сегодняшнего дня.</li>
+      <li><b>Требует внимания:</b> есть хотя бы один из признаков выше. Порядок: блокер, просрочка, зависание, нет исполнителя; затем дольше всего без движения.</li>
+      <li><b>Лента изменений:</b> история изменений и комментарии за 7 дней.</li>
+      <li>Приложение только читает Jira и ничего в ней не меняет.</li>
+    </ul>
+  </details>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
